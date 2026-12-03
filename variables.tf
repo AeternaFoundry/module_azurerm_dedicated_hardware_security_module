@@ -38,6 +38,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.dedicated_hardware_security_modules : (
+        (can(regex("^[a-zA-Z][a-zA-Z0-9-]{1,22}[a-zA-Z0-9]$", v.name))) && (!can(regex("(--)", v.name)))
+      )
+    ])
+    error_message = "all of: must be between 3 and 24 alphanumeric characters. It must begin with a letter, end with a letter or digit; must not contain any consecutive hyphens"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.dedicated_hardware_security_modules : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -58,6 +66,22 @@ EOT
       )
     ])
     error_message = "[from resourcegroups.ValidateName: invalid when len(value) == 0]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.dedicated_hardware_security_modules : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.dedicated_hardware_security_modules : (
+        contains(["payShield10K_LMK1_CPS60", "payShield10K_LMK1_CPS250", "payShield10K_LMK1_CPS2500", "payShield10K_LMK2_CPS60", "payShield10K_LMK2_CPS250", "payShield10K_LMK2_CPS2500", "SafeNet Luna Network HSM A790"], v.sku_name)
+      )
+    ])
+    error_message = "must be one of: payShield10K_LMK1_CPS60, payShield10K_LMK1_CPS250, payShield10K_LMK1_CPS2500, payShield10K_LMK2_CPS60, payShield10K_LMK2_CPS250, payShield10K_LMK2_CPS2500, SafeNet Luna Network HSM A790"
   }
   validation {
     condition = alltrue([
@@ -83,6 +107,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 15 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 12 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
