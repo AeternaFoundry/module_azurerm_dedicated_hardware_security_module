@@ -16,6 +16,11 @@ Optional:
     - management_network_profile (block):
         - network_interface_private_ip_addresses (required)
         - subnet_id (required)
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
 EOT
 
   type = map(object({
@@ -33,6 +38,12 @@ EOT
     management_network_profile = optional(object({
       network_interface_private_ip_addresses = set(string)
       subnet_id                              = string
+    }))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
     }))
   }))
   validation {
