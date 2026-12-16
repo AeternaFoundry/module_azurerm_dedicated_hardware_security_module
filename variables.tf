@@ -89,10 +89,34 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.dedicated_hardware_security_modules : (
+        length(trimspace(v.location)) > 0
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.dedicated_hardware_security_modules : (
         contains(["payShield10K_LMK1_CPS60", "payShield10K_LMK1_CPS250", "payShield10K_LMK1_CPS2500", "payShield10K_LMK2_CPS60", "payShield10K_LMK2_CPS250", "payShield10K_LMK2_CPS2500", "SafeNet Luna Network HSM A790"], v.sku_name)
       )
     ])
-    error_message = "must be one of: payShield10K_LMK1_CPS60, payShield10K_LMK1_CPS250, payShield10K_LMK1_CPS2500, payShield10K_LMK2_CPS60, payShield10K_LMK2_CPS250, payShield10K_LMK2_CPS2500, SafeNet Luna Network HSM A790"
+    error_message = "must be one of: \"payShield10K_LMK1_CPS60\", \"payShield10K_LMK1_CPS250\", \"payShield10K_LMK1_CPS2500\", \"payShield10K_LMK2_CPS60\", \"payShield10K_LMK2_CPS250\", \"payShield10K_LMK2_CPS2500\", \"SafeNet Luna Network HSM A790\""
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.dedicated_hardware_security_modules : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.network_profile.subnet_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.dedicated_hardware_security_modules : (
+        v.management_network_profile == null || (can(regex("^(/[^/]+/[^/]+)+$", v.management_network_profile.subnet_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
   }
   validation {
     condition = alltrue([
@@ -100,7 +124,7 @@ EOT
         v.stamp_id == null || (contains(["stamp1", "stamp2"], v.stamp_id))
       )
     ])
-    error_message = "must be one of: stamp1, stamp2"
+    error_message = "must be one of: \"stamp1\", \"stamp2\""
   }
   validation {
     condition = alltrue([
@@ -118,6 +142,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 12 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 7 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
